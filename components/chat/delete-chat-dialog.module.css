@@ -1,0 +1,90 @@
+.overlay {
+  background: color-mix(in srgb, var(--foreground) 18%, transparent);
+  backdrop-filter: none;
+}
+
+.content {
+  gap: 1.25rem;
+  width: calc(100% - 2rem);
+  max-width: 30rem;
+  max-height: calc(100dvh - 2rem);
+  padding: 1.75rem;
+  overflow-y: auto;
+  border-radius: 1.75rem;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 8%);
+}
+
+.close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  color: var(--muted-foreground);
+}
+
+.header {
+  gap: 0.75rem;
+  justify-items: start;
+  padding-right: 1.25rem;
+  text-align: left;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.description {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.checkbox {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  border-radius: 0.3rem;
+}
+
+.checkbox[data-state="checked"] {
+  color: var(--background);
+  background: var(--foreground);
+  border-color: var(--foreground);
+}
+
+.label {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.hint {
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.error {
+  font-size: 0.8125rem;
+  color: var(--destructive);
+}
+
+.footer {
+  flex-direction: row;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 0.25rem;
+}
+
+.footer button {
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: 1.5rem;
+  }
+}

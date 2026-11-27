@@ -20,6 +20,7 @@ import {
 import { DocumentInputError } from "@/lib/ai/document-errors";
 import { entitlementsByUserType } from "@/lib/ai/entitlements";
 import { classifyExecution } from "@/lib/ai/execution-classifier";
+import { deleteStoredFile } from "@/lib/ai/file-store";
 import { getImageGenerationSetup } from "@/lib/ai/image-generation";
 import { loadEnabledManagedProjectSkills } from "@/lib/ai/managed-skills";
 import {
@@ -43,6 +44,7 @@ import {
   publishChatRun,
 } from "@/lib/collab/chat-event-hub";
 import { getActiveRunByChatId } from "@/lib/db/agent-run-queries";
+import { deleteChatWithFiles } from "@/lib/db/chat-deletion-queries";
 import { getChatAccess } from "@/lib/db/chat-share-queries";
 import {
   acquireWebLeaseIfSynced,
@@ -52,7 +54,6 @@ import {
 import { canReadStoredFile } from "@/lib/db/library-queries";
 import { getProject } from "@/lib/db/project-queries";
 import {
-  deleteChatById,
   getChatById,
   getMessageCountByUserId,
   getMessagesByChatId,
@@ -867,8 +868,12 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
+  const deleteFiles = searchParams.get("deleteFiles");
 
-  if (!id) {
+  if (
+    !id ||
+    (deleteFiles !== null && deleteFiles !== "true" && deleteFiles !== "false")
+  ) {
     return new ChatbotError("bad_request:api").toResponse();
   }
 
@@ -889,10 +894,23 @@ export async function DELETE(request: Request) {
     .abortByChat(id)
     .catch(() => undefined);
 
-  const deletedChat = await deleteChatById({ id });
+  const { chat: deletedChat, fileUrls } = await deleteChatWithFiles({
+    deleteFiles: deleteFiles === "true",
+    id,
+  });
+  const cleanup = await Promise.allSettled(fileUrls.map(deleteStoredFile));
+  const fileCleanupFailed = cleanup.some(
+    (result) => result.status === "rejected"
+  );
+  if (fileCleanupFailed) {
+    console.error("[chat/delete] stored file cleanup failed", {
+      chatId: id,
+      fileUrls,
+    });
+  }
 
   // 聊天删除后同步清理其执行工作区（best-effort）。
   await removeChatWorkspace(id).catch(() => undefined);
 
-  return Response.json(deletedChat, { status: 200 });
+  return Response.json({ ...deletedChat, fileCleanupFailed }, { status: 200 });
 }

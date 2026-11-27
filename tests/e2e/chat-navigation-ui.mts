@@ -30,9 +30,9 @@ const server = createServer(async (request, response) => {
     );
     return;
   }
-  if (request.url === "/base.css") {
+  if (request.url === "/base.css" || request.url === "/preview.css") {
     response.setHeader("content-type", "text/css");
-    response.end(await readFile(join(directory, "base.css")));
+    response.end(await readFile(join(directory, request.url.slice(1))));
     return;
   }
   const filename = request.url === "/preview.js" ? "preview.js" : "index.html";
@@ -98,7 +98,7 @@ try {
   await writeFile(join(directory, "base.css"), css.css);
   await writeFile(
     join(directory, "index.html"),
-    '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/base.css"></head><body><div id="root"></div><script src="/preview.js"></script></body></html>'
+    '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/preview.css"></head><body><div id="root" class="openai-chat"></div><script src="/preview.js"></script></body></html>'
   );
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
@@ -142,10 +142,27 @@ try {
     title: "[任务] 每日 AI News",
   });
   let createdId = "";
+  let deleteFails = true;
+  let finishDelete: (() => void) | undefined;
+  const deleteRequests: URL[] = [];
   await page.route("**/api/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.pathname === "/api/models") {
+    if (url.pathname === "/api/chat" && request.method() === "DELETE") {
+      deleteRequests.push(url);
+      if (deleteFails) {
+        await route.fulfill({
+          json: { error: "fixture-failure" },
+          status: 500,
+        });
+      } else {
+        await new Promise<void>((resolve) => {
+          finishDelete = resolve;
+        });
+        stored.delete(url.searchParams.get("id") ?? "");
+        await route.fulfill({ json: { fileCleanupFailed: false } });
+      }
+    } else if (url.pathname === "/api/models") {
       await route.fulfill({
         json: {
           defaultModelId: "fixture/model",
@@ -160,6 +177,7 @@ try {
           chats: [...stored].map(([id, chat]) => ({
             createdAt: new Date().toISOString(),
             id,
+            sharedWithMe: chat.myRole === "collaborator",
             title: chat.title,
             userId: "fixture-user",
             visibility: "private",
@@ -296,9 +314,95 @@ try {
     await page.getByRole("button", { exact: true, name: "分享对话" }).count(),
     0
   );
+  // Deletion waits for the server, preserves failed chats, and supports retry.
+  await page.getByRole("link", { name: "另一段历史" }).click();
+  const historyRow = page.locator('a[href="/chat/other"]').locator("..");
+  const openDelete = async () => {
+    await historyRow.getByRole("button", { name: "更多" }).click();
+    await page.getByRole("menuitem", { exact: true, name: "删除" }).click();
+  };
+  await openDelete();
+  const confirmation = page.getByRole("alertdialog");
+  await expect(confirmation).toContainText(
+    "这将永久删除“另一段历史”。此操作无法撤销。"
+  );
+  await expect(confirmation.getByRole("checkbox")).toBeChecked();
+  await expect(
+    confirmation.getByRole("button", { exact: true, name: "取消" })
+  ).toBeFocused();
+  await page.screenshot({ path: "/tmp/piwork-delete-dialog-desktop.png" });
+  await confirmation.getByRole("button", { exact: true, name: "关闭" }).click();
+  await expect(confirmation).toBeHidden();
+  assert.equal(deleteRequests.length, 0);
+  await openDelete();
+  await page.keyboard.press("Escape");
+  await expect(confirmation).toBeHidden();
+  assert.equal(deleteRequests.length, 0);
+  await openDelete();
+  await confirmation.getByRole("checkbox").uncheck();
+  await confirmation
+    .getByRole("button", { exact: true, name: "删除聊天" })
+    .click();
+  await expect(confirmation.getByRole("alert")).toContainText("删除失败");
+  assert.equal(deleteRequests[0]?.searchParams.get("deleteFiles"), "false");
+  await expect(historyRow).toBeVisible();
+  assert.equal(new URL(page.url()).pathname, "/chat/other");
+  deleteFails = false;
+  await confirmation
+    .getByRole("button", { exact: true, name: "删除聊天" })
+    .click();
+  await expect(
+    confirmation.getByRole("button", { exact: true, name: "删除中…" })
+  ).toBeDisabled();
+  await expect(
+    confirmation.getByRole("button", { exact: true, name: "取消" })
+  ).toBeDisabled();
+  await expect(confirmation.getByRole("checkbox")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(confirmation).toBeVisible();
+  await expect(historyRow).toBeVisible();
+  assert.equal(deleteRequests.length, 2);
+  finishDelete?.();
+  await expect(confirmation).toBeHidden();
+  await expect(page.getByRole("link", { name: "另一段历史" })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+
+  // Default resets for another target; mobile and dark mode remain usable.
+  await page.setViewportSize({ height: 844, width: 390 });
+  await page
+    .getByRole("link", { exact: true, name: "[任务] 每日 AI News" })
+    .locator("..")
+    .getByRole("button", { name: "更多" })
+    .click();
+  await page.getByRole("menuitem", { exact: true, name: "删除" }).click();
+  await expect(confirmation.getByRole("checkbox")).toBeChecked();
+  const bounds = await confirmation.boundingBox();
+  assert(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 390);
+  await page.screenshot({ path: "/tmp/piwork-delete-dialog-mobile.png" });
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await expect(confirmation).toHaveCSS("background-color", "rgb(37, 37, 39)");
+  await page.screenshot({ path: "/tmp/piwork-delete-dialog-dark.png" });
+  await confirmation.getByRole("button", { exact: true, name: "取消" }).click();
+  await page.setViewportSize({ height: 800, width: 1280 });
+  await page.getByRole("button", { exact: true, name: "English" }).click();
+  await page
+    .getByRole("link", { exact: true, name: "[Task] 每日 AI News" })
+    .locator("..")
+    .getByRole("button", { exact: true, name: "More" })
+    .click();
+  await page.getByRole("menuitem", { exact: true, name: "Delete" }).click();
+  await expect(confirmation).toContainText(
+    "This will permanently delete “[Task] 每日 AI News”. This cannot be undone."
+  );
+  await confirmation
+    .getByRole("button", { exact: true, name: "Cancel" })
+    .click();
   assert.deepEqual(errors, []);
   releaseStream();
   await streamGate;
+  console.log(
+    "PASS: delete confirmation, close/Escape, file option, failure/retry, pending guards, navigation, mobile/dark, i18n"
+  );
   console.log(
     "PASS: cached draft restore/delete/clear, new chat share/history before finish, hidden header actions, repeated history hydration, collaborator share hidden"
   );

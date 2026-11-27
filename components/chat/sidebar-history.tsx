@@ -9,16 +9,6 @@ import { toast } from "sonner";
 import useSWRInfinite from "swr/infinite";
 import { usePreferences } from "@/components/preferences-provider";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -29,6 +19,7 @@ import {
 } from "@/components/ui/sidebar";
 import type { SharedChatListItem } from "@/lib/db/chat-share-queries";
 import { fetcher } from "@/lib/utils";
+import { DeleteChatDialog, type DeleteChatTarget } from "./delete-chat-dialog";
 import { LoaderIcon } from "./icons";
 import { ChatItem } from "./sidebar-history-item";
 
@@ -98,8 +89,9 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
   );
 
   const router = useRouter();
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<DeleteChatTarget | null>(
+    null
+  );
   const showPreviewNotice = useCallback(
     () => toast.info(t("chat.logInToViewTaskHistory")),
     [t]
@@ -113,37 +105,35 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     ? paginatedChatHistories.every((page) => page.chats.length === 0)
     : false;
 
-  const handleDelete = useCallback(() => {
-    const chatToDelete = deleteId;
-    const isCurrentChat = pathname === `/chat/${chatToDelete}`;
-
-    setShowDeleteDialog(false);
-
-    if (isCurrentChat) {
-      router.replace("/");
-    }
-
-    mutate((chatHistories) => {
-      if (chatHistories) {
-        return chatHistories.map((chatHistory) => ({
-          ...chatHistory,
-          chats: chatHistory.chats.filter((chat) => chat.id !== chatToDelete),
-        }));
+  const handleDeleted = useCallback(
+    (chatId: string) => {
+      if (pathname === `/chat/${chatId}`) {
+        router.replace("/");
       }
-    });
+      mutate(
+        (histories) =>
+          histories?.map((history) => ({
+            ...history,
+            chats: history.chats.filter((chat) => chat.id !== chatId),
+          })),
+        { revalidate: false }
+      );
+    },
+    [mutate, pathname, router]
+  );
 
-    fetch(
-      `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/chat?id=${chatToDelete}`,
-      { method: "DELETE" }
-    );
-
-    toast.success(t("chat.chatDeleted"));
-  }, [deleteId, mutate, pathname, router, t]);
-
-  const handleShowDeleteDialog = useCallback((chatId: string) => {
-    setDeleteId(chatId);
-    setShowDeleteDialog(true);
-  }, []);
+  const handleShowDeleteDialog = useCallback(
+    (chatId: string) => {
+      const chat = paginatedChatHistories
+        ?.flatMap((page) => page.chats)
+        .find((item) => item.id === chatId);
+      if (chat) {
+        setDeleteTarget({ id: chat.id, title: chat.title });
+      }
+    },
+    [paginatedChatHistories]
+  );
+  const handleCloseDeleteDialog = useCallback(() => setDeleteTarget(null), []);
 
   const handleViewportEnter = useCallback(() => {
     if (!isValidating && !hasReachedEnd) {
@@ -255,24 +245,14 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
         </SidebarGroupContent>
       </SidebarGroup>
 
-      <AlertDialog onOpenChange={setShowDeleteDialog} open={showDeleteDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t("chat.confirmDeleteThisTask")}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("chat.thisTaskAndItsConversationHistoryWill")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>
-              {t("common.delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {deleteTarget ? (
+        <DeleteChatDialog
+          chat={deleteTarget}
+          key={deleteTarget.id}
+          onClose={handleCloseDeleteDialog}
+          onDeleted={handleDeleted}
+        />
+      ) : null}
     </>
   );
 }

@@ -83,6 +83,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: t("folderMissing") }, { status: 400 });
     }
     const isLibraryUpload = formData.get("library") === "true";
+    const originChatId = isLibraryUpload ? null : formData.get("chatId");
+    if (
+      originChatId !== null &&
+      (typeof originChatId !== "string" ||
+        !z.uuid().safeParse(originChatId).success)
+    ) {
+      return NextResponse.json({ error: t("fileInvalid") }, { status: 400 });
+    }
     const filename = (formData.get("file") as File).name;
     const attachmentType = getSupportedAttachmentType(filename);
     if (!attachmentType && !isLibraryUpload) {
@@ -107,6 +115,7 @@ export async function POST(request: Request) {
 
       await registerLibraryFile({
         file: data,
+        originChatId,
         parentId: parentId as string | null,
         size: file.size,
         source: "upload",

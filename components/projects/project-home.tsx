@@ -20,6 +20,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
+import { DeleteChatDialog } from "@/components/chat/delete-chat-dialog";
 import { LibraryFilePicker } from "@/components/chat/library-file-picker";
 import { ParticipantAvatars } from "@/components/chat/participant-avatars";
 import { ShareDialog } from "@/components/chat/share-dialog";
@@ -108,6 +109,7 @@ export function ProjectHome({
     useState<ProjectSourceSummary | null>(null);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: text and wrapping changes require measuring the updated DOM
   useLayoutEffect(() => {
     const textarea = textareaRef.current;
     const composer = composerRef.current;
@@ -261,27 +263,14 @@ export function ProjectHome({
     }
   };
 
-  const handleDeleteChat = async () => {
-    if (!chatToDelete) {
-      return;
-    }
-    try {
-      await request(`/api/chat?id=${chatToDelete.chatId}`, {
-        method: "DELETE",
-      });
-      mutateChats(
-        (current) =>
-          current && {
-            chats: current.chats.filter(
-              (chat) => chat.chatId !== chatToDelete.chatId
-            ),
-          },
-        { revalidate: false }
-      );
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("deleteFailed"));
-    }
-    setChatToDelete(null);
+  const handleChatDeleted = (chatId: string) => {
+    mutateChats(
+      (current) =>
+        current && {
+          chats: current.chats.filter((chat) => chat.chatId !== chatId),
+        },
+      { revalidate: false }
+    );
   };
 
   const handleDeleteSource = async () => {
@@ -379,7 +368,6 @@ export function ProjectHome({
           "composer-plain mt-8 grid min-h-14 grid-cols-[30px_minmax(0,1fr)_30px] items-center gap-x-2 border border-[var(--hairline-strong)] bg-card px-2 py-[7px] shadow-[var(--shadow-whisper)]",
           multiline ? "gap-y-2 rounded-[28px]" : "rounded-full"
         )}
-        ref={composerRef}
         onSubmit={(event) => {
           event.preventDefault();
           const value = input.trim();
@@ -388,6 +376,7 @@ export function ProjectHome({
             startChat(value);
           }
         }}
+        ref={composerRef}
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -714,31 +703,14 @@ export function ProjectHome({
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* 删除聊天 */}
-      <AlertDialog
-        onOpenChange={(open) => !open && setChatToDelete(null)}
-        open={chatToDelete !== null}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("deleteChatConfirmTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("deleteChatConfirmDescription")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("cancelAction")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(event) => {
-                event.preventDefault();
-                handleDeleteChat();
-              }}
-            >
-              {t("deleteAction")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {chatToDelete ? (
+        <DeleteChatDialog
+          chat={{ id: chatToDelete.chatId, title: chatToDelete.title }}
+          key={chatToDelete.chatId}
+          onClose={() => setChatToDelete(null)}
+          onDeleted={handleChatDeleted}
+        />
+      ) : null}
 
       {/* 删除来源 */}
       <AlertDialog

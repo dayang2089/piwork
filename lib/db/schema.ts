@@ -813,6 +813,8 @@ export const libraryItem = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     kind: varchar("kind", { enum: ["folder", "file"] }).notNull(),
     name: text("name").notNull(),
+    // Uploads may precede Chat creation; intentionally no foreign key.
+    originChatId: uuid("originChatId"),
     parentId: uuid("parentId").references((): AnyPgColumn => libraryItem.id),
     size: integer("size").notNull().default(0),
     source: varchar("source", { enum: ["upload", "ai", "manual"] }).notNull(),
@@ -824,6 +826,10 @@ export const libraryItem = pgTable(
   },
   (table) => [
     index("LibraryItem_user_parent_idx").on(table.userId, table.parentId),
+    index("LibraryItem_user_originChat_idx").on(
+      table.userId,
+      table.originChatId
+    ),
     uniqueIndex("LibraryItem_user_url_idx").on(table.userId, table.url),
   ]
 );

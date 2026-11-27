@@ -71,6 +71,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { DeleteChatDialog } from "./delete-chat-dialog";
 import { ArrowUpIcon, ChevronDownIcon, StopIcon } from "./icons";
 import { LibraryFilePicker } from "./library-file-picker";
 import { PreviewAttachment } from "./preview-attachment";
@@ -176,6 +177,7 @@ function PureMultimodalInput({
   const [uploadQueue, setUploadQueue] = useState<string[]>([]);
   const [librarySelecting, setLibrarySelecting] = useState(false);
   const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
+  const [deleteChatOpen, setDeleteChatOpen] = useState(false);
   const [slashOpen, setSlashOpen] = useState(false);
   const [slashQuery, setSlashQuery] = useState("");
   const [slashIndex, setSlashIndex] = useState(0);
@@ -266,6 +268,9 @@ function PureMultimodalInput({
     stop();
   }, [chatId, stop]);
 
+  const handleCloseDeleteChat = useCallback(() => setDeleteChatOpen(false), []);
+  const handleChatDeleted = useCallback(() => router.replace("/"), [router]);
+
   const handleSlashSelect = useCallback(
     (cmd: SlashCommand) => {
       setSlashOpen(false);
@@ -305,19 +310,7 @@ function PureMultimodalInput({
           setTheme(resolvedTheme === "dark" ? "light" : "dark");
           break;
         case "delete":
-          toast(chatT("deleteChatConfirm"), {
-            action: {
-              label: chatT("delete"),
-              onClick: () => {
-                fetch(
-                  `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/chat?id=${chatId}`,
-                  { method: "DELETE" }
-                );
-                router.push("/");
-                toast.success(chatT("chatDeleted"));
-              },
-            },
-          });
+          setDeleteChatOpen(true);
           break;
         case "purge":
           toast(chatT("deleteAllChatsConfirm"), {
@@ -341,7 +334,6 @@ function PureMultimodalInput({
       }
     },
     [
-      chatId,
       chatT,
       resolvedTheme,
       router,
@@ -411,6 +403,7 @@ function PureMultimodalInput({
       }
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("chatId", chatId);
 
       try {
         const response = await fetch(
@@ -437,7 +430,7 @@ function PureMultimodalInput({
         toast.error(commonT("uploadFailed"));
       }
     },
-    [commonT, uploadSettings, uploadT]
+    [chatId, commonT, uploadSettings, uploadT]
   );
 
   const submitForm = useCallback(async () => {
@@ -920,6 +913,14 @@ function PureMultimodalInput({
 
   return (
     <div className={cn("relative flex w-full flex-col gap-3", className)}>
+      {deleteChatOpen ? (
+        <DeleteChatDialog
+          chat={{ id: chatId }}
+          key={chatId}
+          onClose={handleCloseDeleteChat}
+          onDeleted={handleChatDeleted}
+        />
+      ) : null}
       {editingMessage && onCancelEdit ? (
         <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
           <span>{t("chat.editingMessage")}</span>

@@ -67,12 +67,14 @@ export async function registerLibraryFile({
   file,
   size,
   source,
+  originChatId = null,
 }: {
   userId: string;
   parentId?: string | null;
   file: StoredFile;
   size: number;
   source: "upload" | "ai" | "manual";
+  originChatId?: string | null;
 }) {
   await assertLibraryFolder(userId, parentId);
   const [item] = await db
@@ -81,6 +83,7 @@ export async function registerLibraryFile({
       contentType: file.contentType,
       kind: "file",
       name: file.name,
+      originChatId,
       parentId,
       size,
       source,
@@ -107,7 +110,13 @@ export async function registerGeneratedFile(
   if (!owner) {
     throw new Error("Chat owner not found");
   }
-  await registerLibraryFile({ file, size, source: "ai", userId: owner.userId });
+  await registerLibraryFile({
+    file,
+    originChatId: chatId,
+    size,
+    source: "ai",
+    userId: owner.userId,
+  });
 }
 
 export async function createLibraryFolder(

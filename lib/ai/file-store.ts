@@ -1,9 +1,13 @@
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 
-import { chatFileUrl, isValidChatFileId } from "./attachment-types";
+import {
+  chatFileUrl,
+  getChatFileId,
+  isValidChatFileId,
+} from "./attachment-types";
 
 const DEFAULT_UPLOAD_DIR = ".uploads";
 
@@ -25,6 +29,26 @@ export function sanitizeFilename(filename: string) {
 
 function getUploadDir() {
   return process.env.UPLOAD_DIR || DEFAULT_UPLOAD_DIR;
+}
+
+/** Call only for URLs returned by an authorized catalog deletion. */
+export async function deleteStoredFile(url: string) {
+  const id = getChatFileId(url);
+  if (id) {
+    await Promise.all([
+      rm(path.join(getUploadDir(), id), { force: true }),
+      rm(path.join(getUploadDir(), `${id}.json`), { force: true }),
+    ]);
+    return;
+  }
+  const remote = new URL(url);
+  if (
+    remote.protocol !== "https:" ||
+    !remote.hostname.endsWith(".public.blob.vercel-storage.com")
+  ) {
+    throw new Error("Unsupported stored file URL");
+  }
+  await del(url);
 }
 
 /**

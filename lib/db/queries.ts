@@ -16,6 +16,7 @@ import {
 import type { ArtifactKind } from "@/components/chat/artifact";
 import type { VisibilityType } from "@/components/chat/visibility-selector";
 import { ChatbotError } from "../errors";
+import { deleteChatWithFiles } from "./chat-deletion-queries";
 import { getDb } from "./client";
 import {
   type Chat,
@@ -204,18 +205,7 @@ export async function saveChat({
 }
 
 export async function deleteChatById({ id }: { id: string }) {
-  try {
-    await db.delete(vote).where(eq(vote.chatId, id));
-    await db.delete(message).where(eq(message.chatId, id));
-
-    const [chatsDeleted] = await db
-      .delete(chat)
-      .where(eq(chat.id, id))
-      .returning();
-    return chatsDeleted;
-  } catch (error) {
-    throw new ChatbotError("bad_request:database", { cause: error });
-  }
+  return (await deleteChatWithFiles({ id })).chat;
 }
 
 export async function deleteAllChatsByUserId({ userId }: { userId: string }) {
