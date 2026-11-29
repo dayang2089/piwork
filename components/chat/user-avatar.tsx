@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -26,6 +27,9 @@ export function UserAvatar({
 }) {
   const t = useTranslations("chat");
   const initial = (name?.trim()?.[0] ?? "?").toUpperCase();
+  // Fall back to the initial when the avatar file cannot be loaded (e.g. missing on disk).
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = Boolean(image) && !imageFailed;
 
   return (
     <Tooltip>
@@ -37,12 +41,13 @@ export function UserAvatar({
           )}
           style={{ height: size, width: size }}
         >
-          {image ? (
+          {showImage ? (
             <Image
               alt={name ?? ""}
               className="size-full object-cover"
               height={size}
-              src={image}
+              onError={() => setImageFailed(true)}
+              src={image!}
               unoptimized
               width={size}
             />

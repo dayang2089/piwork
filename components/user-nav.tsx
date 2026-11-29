@@ -13,7 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { useTheme } from "next-themes";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { usePreferences } from "@/components/preferences-provider";
 import {
   DropdownMenu,
@@ -37,6 +37,9 @@ export function UserNav({ area, user, isAdmin = false }: UserNavProps) {
     user.name?.trim() || user.email?.split("@")[0] || t("common.user");
   const initial = (displayName[0] ?? "R").toUpperCase();
   const testIdPrefix = area === "app" ? "user-nav" : "admin-user-nav";
+  // Fall back to the initial when the avatar file cannot be loaded (e.g. missing on disk).
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = Boolean(user.image) && !imageFailed;
 
   const handleThemeSelect = useCallback(() => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
@@ -61,12 +64,13 @@ export function UserNav({ area, user, isAdmin = false }: UserNavProps) {
               type="button"
             >
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/12 text-[12px] font-medium text-primary">
-                {user.image ? (
+                {showImage ? (
                   <Image
                     alt={displayName}
                     className="size-7 rounded-full object-cover"
                     height={28}
-                    src={user.image}
+                    onError={() => setImageFailed(true)}
+                    src={user.image!}
                     unoptimized
                     width={28}
                   />
