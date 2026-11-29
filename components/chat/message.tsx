@@ -176,7 +176,9 @@ const PurePreviewMessage = ({
   const reasoningPanel =
     reasoningParts.length > 0 ? (
       <MessageReasoning
+        isStreaming={isLoading}
         key={`reasoning-${message.id}`}
+        messageId={message.id}
         parts={reasoningParts}
       />
     ) : null;

@@ -39,27 +39,32 @@ const LIVE_TICK_MS = 200;
  */
 export function MessageReasoning({
   parts,
+  messageId,
+  isStreaming,
 }: {
   parts: ReasoningPartWithTiming[];
+  messageId: string;
+  isStreaming: boolean;
 }) {
   const t = useTranslations("reasoning");
   const [open, setOpen] = useState(false);
   const { reasoningTimings } = useDataStream();
 
-  const isThinking = parts.some((part) => part.state === "streaming");
+  // Retain this message's timings after a new run clears the shared buffer.
+  // Message identity also allows the last timing event to arrive at completion.
+  const timingsRef = useRef<typeof reasoningTimings>([]);
+  const ownedTimings = reasoningTimings.filter(
+    (timing) => timing.messageId === messageId
+  );
+  if (ownedTimings.length > 0) {
+    timingsRef.current = ownedTimings;
+  }
+  const messageTimings = timingsRef.current;
 
   const [now, setNow] = useState(() => Date.now());
   const toggleOpen = useCallback(() => {
     setOpen((value) => !value);
   }, []);
-  useEffect(() => {
-    if (!isThinking) {
-      return;
-    }
-    const timer = setInterval(() => setNow(Date.now()), LIVE_TICK_MS);
-    return () => clearInterval(timer);
-  }, [isThinking]);
-
   // 本地兜底时刻：服务端 timing 缺席时按渲染观察时刻估算（正常流仅作最后
   // 回退）。完成时刻只在亲历"streaming → done"转换时记录——历史消息挂载时
   // 已是 done，凭空记录会把耗时算成 0
@@ -70,20 +75,28 @@ export function MessageReasoning({
   const steps = useMemo<ReasoningStep[]>(() => {
     // 本 run 的 reasoning start 时刻按到达顺序与 parts 一一对应（同一时刻
     // 只有一条流在写这条消息），取最近的 N 个；end 按 id 配对
-    const starts = reasoningTimings
+    const starts = messageTimings
       .filter((timing) => timing.phase === "start")
       .slice(-parts.length);
     const endedAtById = new Map(
-      reasoningTimings
+      messageTimings
         .filter((timing) => timing.phase === "end")
         .map((timing) => [timing.id, timing.at] as const)
     );
 
     return parts.map((part, index) => {
-      if (firstSeenAtRef.current[index] === undefined) {
-        firstSeenAtRef.current[index] = Date.now();
-      }
-      if (part.state === "streaming") {
+      const serverStart = starts[index]?.at;
+      const serverEnd =
+        serverStart === undefined
+          ? undefined
+          : endedAtById.get(starts[index].id);
+      const partIsStreaming =
+        isStreaming &&
+        part.state === "streaming" &&
+        serverEnd === undefined &&
+        part.durationMs === undefined;
+      if (partIsStreaming) {
+        firstSeenAtRef.current[index] ??= Date.now();
         observedStreamingRef.current[index] = true;
       } else if (
         observedStreamingRef.current[index] === true &&
@@ -91,11 +104,6 @@ export function MessageReasoning({
       ) {
         doneAtRef.current[index] = Date.now();
       }
-      const serverStart = starts[index]?.at;
-      const serverEnd =
-        serverStart === undefined
-          ? undefined
-          : endedAtById.get(starts[index].id);
       // 本地首见时刻只在亲历过流式时才可信；历史消息（挂载即 done）无据可依
       const startedAt =
         serverStart ??
@@ -103,8 +111,7 @@ export function MessageReasoning({
           ? firstSeenAtRef.current[index]
           : undefined);
       const endedAt =
-        serverEnd ??
-        (part.state === "done" ? doneAtRef.current[index] : undefined);
+        serverEnd ?? (partIsStreaming ? undefined : doneAtRef.current[index]);
       return {
         durationMs:
           part.durationMs ??
@@ -112,38 +119,35 @@ export function MessageReasoning({
             ? Math.max(0, endedAt - startedAt)
             : undefined),
         elapsedMs:
-          part.state === "streaming" && startedAt !== undefined
+          partIsStreaming && startedAt !== undefined
             ? Math.max(0, now - startedAt)
             : undefined,
         endedAt,
-        isStreaming: part.state === "streaming",
+        isStreaming: partIsStreaming,
         startedAt,
         text: part.text,
       };
     });
-  }, [parts, reasoningTimings, now]);
+  }, [parts, messageTimings, isStreaming, now]);
 
-  const timestamped = steps.filter((step) => step.startedAt !== undefined);
-  const firstStart = timestamped[0]?.startedAt;
-  // 结束时刻取最后一个已知活动（末步未结束时用其 start），保证 total ≥ 0
-  const lastActivity =
-    timestamped.length > 0
-      ? (timestamped.at(-1)?.endedAt ?? timestamped.at(-1)?.startedAt)
-      : undefined;
-  const sumDurations = steps.reduce(
-    (sum, step) => sum + (step.durationMs ?? 0),
-    0
+  const isThinking = steps.some((step) => step.isStreaming);
+  useEffect(() => {
+    if (!isThinking) {
+      return;
+    }
+    const timer = setInterval(() => setNow(Date.now()), LIVE_TICK_MS);
+    return () => clearInterval(timer);
+  }, [isThinking]);
+
+  // Use the same per-step durations for live output and persisted history.
+  // Wall-clock spans include tool execution and can be corrupted by unrelated
+  // transient timestamps, even when the individual step durations are known.
+  const durations = steps.map((step) =>
+    step.isStreaming ? step.elapsedMs : step.durationMs
   );
-  const anyDuration = steps.some((step) => step.durationMs !== undefined);
-
-  // 有起止时刻时总用时按墙钟（首步 start → 末步 end，思考中实时跳动）；
-  // 否则（纯 DB 回放）退化为各步耗时之和
-  const totalMs =
-    firstStart === undefined
-      ? anyDuration
-        ? sumDurations
-        : undefined
-      : Math.max(0, (isThinking ? now : (lastActivity ?? now)) - firstStart);
+  const totalMs = durations.some((duration) => duration !== undefined)
+    ? durations.reduce<number>((sum, duration) => sum + (duration ?? 0), 0)
+    : undefined;
 
   return (
     <div className="not-prose flex flex-col" data-testid="message-reasoning">

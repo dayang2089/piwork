@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { RuntimeEvent } from "@/lib/runtime/protocol";
-import { runtimeEventToUIMessageChunks } from "../../../app/(chat)/api/chat/stream-mapping";
+import {
+  type ChatStreamChunk,
+  pumpRunSubscription,
+  runtimeEventToUIMessageChunks,
+} from "../../../app/(chat)/api/chat/stream-mapping";
 
 // 断言形状抄自重构前 route 的内联事件桥（wire JSON 深等于，防止回归漂移）
 test("text 通道 delta 映射为 text-* chunk 且 id 规则不变", () => {
@@ -211,4 +215,54 @@ test("生命周期与控制事件不产出 wire chunk", () => {
   for (const event of silent) {
     assert.deepEqual(runtimeEventToUIMessageChunks(event), []);
   }
+});
+
+test("subscription timing events identify their assistant message", async () => {
+  const chunks: ChatStreamChunk[] = [];
+  await pumpRunSubscription(
+    { write: (chunk) => chunks.push(chunk) },
+    {
+      close: () => undefined,
+      events: (async function* () {
+        await Promise.resolve();
+        yield {
+          event: {
+            at: 1000,
+            channel: "reasoning" as const,
+            contentIndex: 0,
+            phase: "start" as const,
+            sequence: 1,
+            type: "message.delta" as const,
+          },
+          index: 0,
+        };
+        yield {
+          event: {
+            reason: "completed" as const,
+            runId: "run-1",
+            type: "run.settled" as const,
+          },
+          index: 1,
+        };
+      })(),
+      messageId: "assistant-1",
+      runId: "run-1",
+      settled: Promise.resolve("settled"),
+    }
+  );
+  assert.deepEqual(
+    chunks.filter((chunk) => chunk.type === "data-reasoning-timing"),
+    [
+      {
+        data: {
+          at: 1000,
+          id: "reasoning-1-0",
+          messageId: "assistant-1",
+          phase: "start",
+        },
+        transient: true,
+        type: "data-reasoning-timing",
+      },
+    ]
+  );
 });

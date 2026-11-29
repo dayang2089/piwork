@@ -86,6 +86,7 @@ export type RuntimeCursorData = {
  * 到达时刻失真，服务端时刻仍准确。
  */
 export type ReasoningTimingData = {
+  messageId?: string;
   id: string;
   phase: "start" | "end";
   at: number;

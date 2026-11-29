@@ -21,7 +21,8 @@ export type ChatStreamWriter = {
  * tool 通道的 delta 只驱动上层"模型活跃"标记，不产出 wire chunk。
  */
 export function runtimeEventToUIMessageChunks(
-  event: RuntimeEvent
+  event: RuntimeEvent,
+  messageId?: string
 ): ChatStreamChunk[] {
   if (event.type === "message.delta") {
     if (event.channel === "tool") {
@@ -49,7 +50,12 @@ export function runtimeEventToUIMessageChunks(
     // 时刻影响，断线重连的重放批次也能还原真实耗时
     if (event.at !== undefined && event.phase !== "delta") {
       chunks.push({
-        data: { at: event.at, id, phase: event.phase },
+        data: {
+          at: event.at,
+          id,
+          ...(messageId ? { messageId } : {}),
+          phase: event.phase,
+        },
         transient: true,
         type: "data-reasoning-timing",
       });
@@ -142,7 +148,10 @@ export async function pumpRunSubscription(
 ): Promise<"settled" | "aborted"> {
   for await (const entry of subscription.events) {
     options?.onEvent?.(entry.event);
-    for (const chunk of runtimeEventToUIMessageChunks(entry.event)) {
+    for (const chunk of runtimeEventToUIMessageChunks(
+      entry.event,
+      subscription.messageId
+    )) {
       writer.write(chunk);
     }
     if (entry.seq !== undefined) {
