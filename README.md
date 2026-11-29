@@ -11,7 +11,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js_16-000000.svg?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React 19](https://img.shields.io/badge/React_19-61DAFB.svg?logo=react&logoColor=black)](https://react.dev)
-[![Pi Agent 1.6.0](https://img.shields.io/badge/Pi_Agent-1.6.0-7C3AED.svg)](https://www.npmjs.com/package/@earendil-works/pi-coding-agent)
+[![Pi Agent 1.7.0](https://img.shields.io/badge/Pi_Agent-1.7.0-7C3AED.svg)](https://www.npmjs.com/package/@earendil-works/pi-coding-agent)
 [![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933.svg?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Stars](https://img.shields.io/github/stars/robotbird/piwork.svg?style=social)](https://github.com/robotbird/piwork/stargazers)
 
@@ -21,20 +21,11 @@
 
 </div>
 
-<details open>
-<summary><b>📖 Table of Contents</b></summary>
+<br />
 
-- [✨ Features](#-features)
-- [📦 Installation](#-installation)
-  - [Prerequisites](#prerequisites)
-- [🚀 Quick Start](#-quick-start)
-- [📖 Usage](#-usage)
-- [🧱 Architecture](#-architecture)
-- [🧭 Roadmap](#-roadmap)
-- [🤝 Contributing](#-contributing)
-- [📄 License](#-license)
-
-</details>
+<div align="center">
+  <img src="screenshot/chat-home.png" width="800" alt="piwork — chat workspace" />
+</div>
 
 ## ✨ Features
 
@@ -48,6 +39,34 @@
 - 🏢 **Organization management** — members, departments, and roles with per-role model permissions and token quotas
 - 🔍 **Optional web search** — integrate [Tavily](https://tavily.com) as a platform-hosted search tool, or enable the [pi-web-access](https://github.com/nicobailon/pi-web-access) Pi package (keyless DuckDuckGo and more) via the extension runtime
 - 🌐 **Internationalization** — English and Simplified Chinese UI
+
+<p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
+
+<details open>
+<summary><b>📖 Table of Contents</b></summary>
+
+- [✨ Features](#-features)
+- [🖼️ Screenshots](#-screenshots)
+- [📦 Installation](#-installation)
+  - [Prerequisites](#prerequisites)
+- [🚀 Quick Start](#-quick-start)
+- [📖 Usage](#-usage)
+- [🧱 Architecture](#-architecture)
+- [🧭 Roadmap](#-roadmap)
+- [🤝 Contributing](#-contributing)
+- [📄 License](#-license)
+
+</details>
+
+## 🖼️ Screenshots
+
+<div align="center">
+  <img src="screenshot/chat-home.png" width="780" alt="piwork — chat workspace" />
+  <br /><br />
+  <img src="screenshot/chat-research-sources.png" width="780" alt="piwork — web research with sources" />
+  <br /><br />
+  <img src="screenshot/admin-overview.png" width="780" alt="piwork — admin overview" />
+</div>
 
 <p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
 

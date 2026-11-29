@@ -11,7 +11,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js_16-000000.svg?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React 19](https://img.shields.io/badge/React_19-61DAFB.svg?logo=react&logoColor=black)](https://react.dev)
-[![Pi Agent 1.6.0](https://img.shields.io/badge/Pi_Agent-1.6.0-7C3AED.svg)](https://www.npmjs.com/package/@earendil-works/pi-coding-agent)
+[![Pi Agent 1.7.0](https://img.shields.io/badge/Pi_Agent-1.7.0-7C3AED.svg)](https://www.npmjs.com/package/@earendil-works/pi-coding-agent)
 [![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933.svg?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Stars](https://img.shields.io/github/stars/robotbird/piwork.svg?style=social)](https://github.com/robotbird/piwork/stargazers)
 
@@ -21,20 +21,11 @@
 
 </div>
 
-<details open>
-<summary><b>📖 目录</b></summary>
+<br />
 
-- [✨ 特性](#-特性)
-- [📦 安装](#-安装)
-  - [前提条件](#前提条件)
-- [🚀 快速开始](#-快速开始)
-- [📖 用法](#-用法)
-- [🧱 架构](#-架构)
-- [🧭 路线图](#-路线图)
-- [🤝 贡献](#-贡献)
-- [📄 开源协议](#-开源协议)
-
-</details>
+<div align="center">
+  <img src="screenshot/chat-home.png" width="800" alt="piwork — 对话工作台" />
+</div>
 
 ## ✨ 特性
 
@@ -48,6 +39,34 @@
 - 🏢 **组织管理** —— 成员、部门与角色，支持按角色的模型权限与 Token 额度
 - 🔍 **可选联网搜索** —— 集成 [Tavily](https://tavily.com) 作为平台侧搜索工具，或经扩展运行时启用 [pi-web-access](https://github.com/nicobailon/pi-web-access) Pi 插件（支持免 key 的 DuckDuckGo 等）
 - 🌐 **国际化** —— 简体中文与英文界面
+
+<p align="right">(<a href="#readme-top">回到顶部 ⬆️</a>)</p>
+
+<details open>
+<summary><b>📖 目录</b></summary>
+
+- [✨ 特性](#-特性)
+- [🖼️ 界面截图](#-界面截图)
+- [📦 安装](#-安装)
+  - [前提条件](#前提条件)
+- [🚀 快速开始](#-快速开始)
+- [📖 用法](#-用法)
+- [🧱 架构](#-架构)
+- [🧭 路线图](#-路线图)
+- [🤝 贡献](#-贡献)
+- [📄 开源协议](#-开源协议)
+
+</details>
+
+## 🖼️ 界面截图
+
+<div align="center">
+  <img src="screenshot/chat-home.png" width="780" alt="piwork — 对话工作台" />
+  <br /><br />
+  <img src="screenshot/chat-research-sources.png" width="780" alt="piwork — 联网调研与引用来源" />
+  <br /><br />
+  <img src="screenshot/admin-overview.png" width="780" alt="piwork — 管理端概览" />
+</div>
 
 <p align="right">(<a href="#readme-top">回到顶部 ⬆️</a>)</p>
 
