@@ -9,6 +9,7 @@ import {
   UsersRoundIcon,
   UserXIcon,
 } from "lucide-react";
+import Image from "next/image";
 import { type ChangeEvent, useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -90,15 +91,29 @@ function displayName(member: AdminMember): string {
 
 function MemberAvatar({ member }: { member: AdminMember }) {
   const name = displayName(member);
+  // The avatar endpoint answers 404 when the stored file is gone; fall back to the initial.
+  const [imageFailed, setImageFailed] = useState(false);
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full text-[13px] font-medium",
+        "relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full text-[13px] font-medium",
         getAvatarTone(name)
       )}
     >
-      {getAvatarInitial(name)}
+      {member.hasAvatar && !imageFailed ? (
+        <Image
+          alt=""
+          className="size-full object-cover"
+          height={36}
+          onError={() => setImageFailed(true)}
+          src={`/api/users/${member.userId}/avatar`}
+          unoptimized
+          width={36}
+        />
+      ) : (
+        getAvatarInitial(name)
+      )}
     </span>
   );
 }

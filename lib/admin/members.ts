@@ -13,6 +13,8 @@ export type AdminMember = {
   departmentId: string | null;
   departmentName: string | null;
   email: string;
+  /** Whether the account has an avatar image (served by /api/users/:userId/avatar) */
+  hasAvatar: boolean;
   id: string;
   name: string | null;
   role: MemberRole;

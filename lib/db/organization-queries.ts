@@ -1,6 +1,6 @@
 import "server-only";
 
-import { asc, count, eq, inArray } from "drizzle-orm";
+import { asc, count, eq, inArray, sql } from "drizzle-orm";
 import type { AdminMember } from "../admin/members";
 import type { Department, MemberSummary } from "../admin/organization";
 import { ChatbotError } from "../errors";
@@ -27,6 +27,8 @@ export type MemberWithUser = {
   createdAt: Date;
   departmentId: string | null;
   email: string;
+  /** Whether the linked account has uploaded an avatar (rendered via /api/users/:id/avatar) */
+  hasAvatar: boolean;
   id: string;
   name: string | null;
   role: MemberRecord["role"];
@@ -91,6 +93,7 @@ export function listMembers(): Promise<MemberWithUser[]> {
         createdAt: member.createdAt,
         departmentId: member.departmentId,
         email: user.email,
+        hasAvatar: sql<boolean>`${user.image} is not null`,
         id: member.id,
         name: user.name,
         role: member.role,
@@ -158,6 +161,7 @@ export function createMemberWithAccount(
         createdAt: createdMember.createdAt,
         departmentId: createdMember.departmentId,
         email: createdUser.email,
+        hasAvatar: false,
         id: createdMember.id,
         name: createdUser.name,
         role: createdMember.role,
@@ -386,6 +390,7 @@ function toAdminMember(
       ? (departmentNames.get(item.departmentId) ?? null)
       : null,
     email: item.email,
+    hasAvatar: item.hasAvatar,
     id: item.id,
     name: item.name,
     role: item.role,

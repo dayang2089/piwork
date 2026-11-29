@@ -9,6 +9,7 @@ import {
   Trash2Icon,
   UsersIcon,
 } from "lucide-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Tabs } from "radix-ui";
 import { type ChangeEvent, useCallback, useMemo, useState } from "react";
@@ -50,6 +51,32 @@ import {
   roleDisplayText,
 } from "@/lib/admin/roles";
 import { cn } from "@/lib/utils";
+
+function MemberAvatar({ member }: { member: RoleMemberOption }) {
+  const name = getRoleMemberDisplayName(member);
+  // The avatar endpoint answers 404 when the stored file is gone; fall back to the initial.
+  const [imageFailed, setImageFailed] = useState(false);
+  return (
+    <span
+      aria-hidden="true"
+      className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-muted font-medium text-foreground"
+    >
+      {member.hasAvatar && !imageFailed ? (
+        <Image
+          alt=""
+          className="size-full object-cover"
+          height={36}
+          onError={() => setImageFailed(true)}
+          src={`/api/users/${member.userId}/avatar`}
+          unoptimized
+          width={36}
+        />
+      ) : (
+        getRoleAvatarInitial(name)
+      )}
+    </span>
+  );
+}
 
 function RoleTypeBadge({ type }: { type: AdminRole["type"] }) {
   const { t } = usePreferences();
@@ -488,12 +515,7 @@ export function RolesPage({
                                 >
                                   <td className="px-4 py-3">
                                     <div className="flex items-center gap-3">
-                                      <span
-                                        aria-hidden="true"
-                                        className="grid size-9 shrink-0 place-items-center rounded-full bg-muted font-medium text-foreground"
-                                      >
-                                        {getRoleAvatarInitial(name)}
-                                      </span>
+                                      <MemberAvatar member={member} />
                                       <span>{name}</span>
                                     </div>
                                   </td>

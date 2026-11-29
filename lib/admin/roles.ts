@@ -29,8 +29,12 @@ export type AdminRole = {
 export type RoleMemberOption = {
   departmentName: string | null;
   email: string;
+  /** Whether the account has an avatar image (served by /api/users/:userId/avatar) */
+  hasAvatar: boolean;
   id: string;
   name: string | null;
+  /** Linked account id, used to load the avatar */
+  userId: string;
 };
 
 export type RolesView = {

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import {
   type AdminRole,
   type RolesView,
@@ -450,8 +450,10 @@ export async function loadRolesView(): Promise<RolesView> {
         .select({
           departmentName: department.name,
           email: user.email,
+          hasAvatar: sql<boolean>`${user.image} is not null`,
           id: member.id,
           name: user.name,
+          userId: user.id,
         })
         .from(member)
         .innerJoin(user, eq(member.userId, user.id))

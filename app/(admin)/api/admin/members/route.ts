@@ -40,6 +40,7 @@ function serializeMember(
       ? (departmentNames.get(memberRecord.departmentId) ?? null)
       : null,
     email: memberRecord.email,
+    hasAvatar: memberRecord.hasAvatar,
     id: memberRecord.id,
     name: memberRecord.name,
     role: memberRecord.role,

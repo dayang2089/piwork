@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon, SearchIcon, UserRoundIcon, XIcon } from "lucide-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import {
   type ChangeEvent,
@@ -41,13 +42,28 @@ type RoleMembersDialogProps = {
   role: AdminRole | null;
 };
 
-function MemberAvatar({ name }: { name: string }) {
+function MemberAvatar({ member }: { member: RoleMemberOption }) {
+  const name = getRoleMemberDisplayName(member);
+  // The avatar endpoint answers 404 when the stored file is gone; fall back to the initial.
+  const [imageFailed, setImageFailed] = useState(false);
   return (
     <span
       aria-hidden="true"
-      className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-medium text-foreground"
+      className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-sm font-medium text-foreground"
     >
-      {getRoleAvatarInitial(name)}
+      {member.hasAvatar && !imageFailed ? (
+        <Image
+          alt=""
+          className="size-full object-cover"
+          height={32}
+          onError={() => setImageFailed(true)}
+          src={`/api/users/${member.userId}/avatar`}
+          unoptimized
+          width={32}
+        />
+      ) : (
+        getRoleAvatarInitial(name)
+      )}
     </span>
   );
 }
@@ -86,7 +102,7 @@ function PickerRow({ checked, member, onToggle }: PickerRowProps) {
       onClick={handleClick}
       type="button"
     >
-      <MemberAvatar name={displayName} />
+      <MemberAvatar member={member} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] leading-5 font-medium text-foreground">
           {displayName}
@@ -132,7 +148,7 @@ function MemberChip({
 
   return (
     <li className="flex items-center gap-2.5 rounded-[10px] border border-border bg-card py-1.5 pr-2 pl-2.5">
-      <MemberAvatar name={displayName} />
+      <MemberAvatar member={member} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] leading-5 font-medium text-foreground">
           {displayName}
