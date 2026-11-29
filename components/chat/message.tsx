@@ -187,6 +187,8 @@ const PurePreviewMessage = ({
     (part) =>
       (part.type === "text" && part.text?.trim().length > 0) ||
       part.type.startsWith("tool-") ||
+      part.type === "data-delivered-file" ||
+      part.type === "file" ||
       part.type === "source-url" ||
       part.type === "data-web-source"
   );
