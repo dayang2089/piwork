@@ -9,6 +9,7 @@ import { type ProjectSummary, request } from "@/components/projects/shared";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useActiveChat } from "@/hooks/use-active-chat";
+import { CHAT_SHARE_ENABLED } from "@/lib/chat/share";
 import { formatChatTitle } from "@/lib/chat/title";
 import { ParticipantAvatars } from "./participant-avatars";
 import { ShareDialog } from "./share-dialog";
@@ -31,11 +32,11 @@ function PureChatHeader({
   const { t } = usePreferences();
   const pathname = usePathname();
   const projectId = pathname.match(
-    /^\/projects\/([^/]+)\/chat\/[^/]+\/?$/
+    /^\/projects\/([^/]+)\/chat\/[^/]+\/?$/,
   )?.[1];
   const { data: projectData } = useSWR<{ project: ProjectSummary }>(
     projectId ? `/api/projects/${encodeURIComponent(projectId)}` : null,
-    request
+    request,
   );
   const projectName = projectData?.project.name;
   const {
@@ -82,7 +83,9 @@ function PureChatHeader({
                 >
                   {projectName ?? t("appSidebar.projects")}
                 </span>
-                <span className="hidden text-muted-foreground sm:inline">/</span>
+                <span className="hidden text-muted-foreground sm:inline">
+                  /
+                </span>
               </>
             ) : null}
             <span className="max-w-[min(42vw,460px)] truncate text-muted-foreground">
@@ -110,7 +113,7 @@ function PureChatHeader({
                     })}
               </span>
             ) : null}
-            {canShare ? (
+            {canShare && CHAT_SHARE_ENABLED ? (
               <Button
                 aria-label={t("chat.shareConversation")}
                 className="gap-2 px-2.5"
@@ -126,7 +129,7 @@ function PureChatHeader({
         </>
       ) : null}
 
-      {canShare ? (
+      {canShare && CHAT_SHARE_ENABLED ? (
         <ShareDialog
           chatId={chatId}
           onClose={handleShareClose}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { memo, useCallback } from "react";
 import { usePreferences } from "@/components/preferences-provider";
 import { useChatVisibility } from "@/hooks/use-chat-visibility";
+import { CHAT_SHARE_ENABLED } from "@/lib/chat/share";
 import { formatChatTitle } from "@/lib/chat/title";
 import type { SharedChatListItem } from "@/lib/db/chat-share-queries";
 import {
@@ -101,40 +102,42 @@ const PureChatItem = ({
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="end" side="bottom">
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger className="cursor-pointer">
-                <ShareIcon />
-                <span>{t("chat.share")}</span>
-              </DropdownMenuSubTrigger>
-              <DropdownMenuPortal>
-                <DropdownMenuSubContent>
-                  <DropdownMenuItem
-                    className="cursor-pointer flex-row justify-between"
-                    onClick={handleSetPrivate}
-                  >
-                    <div className="flex flex-row items-center gap-2">
-                      <LockIcon size={12} />
-                      <span>{t("chat.private")}</span>
-                    </div>
-                    {visibilityType === "private" ? (
-                      <CheckCircleFillIcon />
-                    ) : null}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="cursor-pointer flex-row justify-between"
-                    onClick={handleSetPublic}
-                  >
-                    <div className="flex flex-row items-center gap-2">
-                      <GlobeIcon />
-                      <span>{t("chat.public")}</span>
-                    </div>
-                    {visibilityType === "public" ? (
-                      <CheckCircleFillIcon />
-                    ) : null}
-                  </DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuPortal>
-            </DropdownMenuSub>
+            {CHAT_SHARE_ENABLED ? (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className="cursor-pointer">
+                  <ShareIcon />
+                  <span>{t("chat.share")}</span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent>
+                    <DropdownMenuItem
+                      className="cursor-pointer flex-row justify-between"
+                      onClick={handleSetPrivate}
+                    >
+                      <div className="flex flex-row items-center gap-2">
+                        <LockIcon size={12} />
+                        <span>{t("chat.private")}</span>
+                      </div>
+                      {visibilityType === "private" ? (
+                        <CheckCircleFillIcon />
+                      ) : null}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="cursor-pointer flex-row justify-between"
+                      onClick={handleSetPublic}
+                    >
+                      <div className="flex flex-row items-center gap-2">
+                        <GlobeIcon />
+                        <span>{t("chat.public")}</span>
+                      </div>
+                      {visibilityType === "public" ? (
+                        <CheckCircleFillIcon />
+                      ) : null}
+                    </DropdownMenuItem>
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
+              </DropdownMenuSub>
+            ) : null}
 
             <DropdownMenuItem onSelect={handleDelete} variant="destructive">
               <TrashIcon />
