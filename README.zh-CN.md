@@ -15,7 +15,7 @@
 [![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933.svg?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Stars](https://img.shields.io/github/stars/robotbird/piwork.svg?style=social)](https://github.com/robotbird/piwork/stargazers)
 
-[快速开始](#-快速开始) · [特性](#-特性) · [报告问题](https://github.com/robotbird/piwork/issues)
+[快速开始](#-快速开始) · [特性](#-特性) · [报告问题](https://github.com/robotbird/piwork/issues) · [商业合作](#商业合作)
 
 [English](README.md) | **简体中文**
 
@@ -55,6 +55,7 @@
 - [🧭 路线图](#-路线图)
 - [🤝 贡献](#-贡献)
 - [📄 开源协议](#-开源协议)
+- [商业合作](#商业合作)
 
 </details>
 
@@ -198,10 +199,22 @@ graph LR
 
 ## 📄 开源协议
 
-本项目基于 [Apache License 2.0](./LICENSE) 开源。部分代码派生自 [Vercel AI Chatbot 模板](https://github.com/vercel/ai-chatbot)，见 [NOTICE](./NOTICE)。
+本项目基于 [Apache License 2.0](./LICENSE) 开源。**个人、研究、教学、企业内部及商业使用均无需支付开源许可费用，也无需向作者另行申请授权。**在遵守协议的前提下，可修改、转售、以自有品牌二次分发，或提供付费托管服务。
 
-**研究、教学与企业内部使用完全免费**，无需获得任何授权。
+分发本项目或衍生作品时，请遵守协议第 4 条，包括：
 
-**商业售卖**：如需转售 piwork、以自有品牌二次分发，或将其作为付费托管产品提供，请[联系作者](https://github.com/robotbird)获取商业授权与品牌合作。"piwork" 名称与 Logo 为项目所有者的保留商标，不在开源许可授予范围内。
+- 向接收方提供协议副本。
+- 在修改过的文件中明确标注修改，并保留适用的版权及署名声明。
+- 按协议允许的形式保留 [NOTICE](./NOTICE) 中适用的署名信息。
+
+**版权与署名：**Copyright © 2026 robotbird and piwork contributors，各自享有其相应贡献的版权。
+
+**名称与 Logo：**Apache License 2.0 第 6 条不授予 piwork 名称或 Logo 的商标使用权，但允许为合理、惯常地说明作品来源及转载 NOTICE 内容而使用。品牌使用不应使人误认为衍生产品或托管服务由 piwork 官方提供或获得维护者背书。这不影响你依协议使用自有品牌分发代码的权利。
+
+<p align="right">(<a href="#readme-top">回到顶部 ⬆️</a>)</p>
+
+## 商业合作
+
+如需付费部署协助、定制开发、系统集成、技术支持或品牌合作，欢迎发送邮件至 [robotbird798@gmail.com](mailto:robotbird798@gmail.com)，或通过[作者 GitHub 主页联系 robotbird](https://github.com/robotbird)。
 
 <p align="right">(<a href="#readme-top">回到顶部 ⬆️</a>)</p>

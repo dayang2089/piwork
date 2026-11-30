@@ -15,7 +15,7 @@
 [![Node >=22](https://img.shields.io/badge/node-%3E%3D22-339933.svg?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Stars](https://img.shields.io/github/stars/robotbird/piwork.svg?style=social)](https://github.com/robotbird/piwork/stargazers)
 
-[Quick Start](#-quick-start) · [Features](#-features) · [Report an Issue](https://github.com/robotbird/piwork/issues)
+[Quick Start](#-quick-start) · [Features](#-features) · [Report an Issue](https://github.com/robotbird/piwork/issues) · [Commercial Cooperation](#commercial-cooperation)
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -55,6 +55,7 @@
 - [🧭 Roadmap](#-roadmap)
 - [🤝 Contributing](#-contributing)
 - [📄 License](#-license)
+- [Commercial Cooperation](#commercial-cooperation)
 
 </details>
 
@@ -198,10 +199,22 @@ Issues and pull requests are welcome!
 
 ## 📄 License
 
-Distributed under the [Apache License 2.0](./LICENSE). Portions of this project are derived from the [Vercel AI Chatbot template](https://github.com/vercel/ai-chatbot) — see [NOTICE](./NOTICE).
+Distributed under the [Apache License 2.0](./LICENSE). **Personal, research, educational, internal business, and commercial use are permitted without license fees or additional permission from the author.** This includes modification, resale, redistribution under your own brand, and paid hosting, subject to the license terms.
 
-**Use is free** for research, education, and internal deployment within a company — no permission required.
+When redistributing the project or derivative works, comply with Section 4 of the license, including:
 
-**Commercial licensing**: if you plan to resell piwork, redistribute it under your own brand, or offer it as a paid hosted product, please [contact the author](https://github.com/robotbird) for a commercial license and brand cooperation. The "piwork" name and logo are reserved trademarks of the project owner and are not part of the licensed work.
+- Provide a copy of the license to recipients.
+- Clearly mark modified files and retain applicable copyright and attribution notices.
+- Include applicable attribution notices from [NOTICE](./NOTICE) in one of the forms allowed by the license.
+
+**Copyright and attribution:** Copyright © 2026 robotbird and piwork contributors, each for their respective contributions.
+
+**Names and logos:** Section 6 of Apache License 2.0 does not grant trademark rights in the piwork name or logo, except for reasonable and customary use to describe the origin of the work and reproduce NOTICE content. Branding should not imply that a derivative product or hosted service is an official piwork offering or is endorsed by the maintainers. This does not restrict your right to redistribute the code under your own brand in compliance with the license.
+
+<p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
+
+## Commercial Cooperation
+
+For paid deployment assistance, custom development, systems integration, technical support, or brand partnerships, please email [robotbird798@gmail.com](mailto:robotbird798@gmail.com) or [contact robotbird via the author's GitHub profile](https://github.com/robotbird).
 
 <p align="right">(<a href="#readme-top">back to top ⬆️</a>)</p>
