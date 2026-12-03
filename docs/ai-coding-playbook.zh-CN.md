@@ -171,6 +171,30 @@ Scope:
 Stop when the acceptance checks pass and tell me exactly which commands you ran.
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+把这个目录初始化成一个新项目。这是一个学习用的 lab，我在这里从零开始重建一个 Next.js 应用，每次一小步。
+
+目标：
+- 把这个目录变成一个 git 仓库。
+- 用 pnpm 创建 package.json，然后设置三个字段：
+  - "type": "module"
+  - "packageManager": "pnpm@10.32.1"
+  - "scripts"：里面放 "typecheck": "tsc --noEmit"
+
+验收：
+- `git status` 能运行，并显示这是一个空仓库。
+- `cat package.json` 能看到上面三个字段。
+
+范围：
+- 只创建 package.json 和 .gitignore。不要创建任何其他文件。
+- 先不要安装任何依赖。
+- 不要做任何 git 提交；我自己来提交。
+
+验收检查通过时就停下，并准确告诉我你运行过哪些命令。
+```
+
 逐段看它在说什么：
 
 | 段落 | 对应 2.2 的哪一项 | 这段话起了什么作用 |
@@ -219,6 +243,12 @@ ls -a
 You created files outside the agreed scope (list them). Remove them. Do not do more than the task brief asks.
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+你创建了约定范围之外的文件（把它们列出来）。删掉它们。不要做任务书要求之外的事。
+```
+
 ### 3.5 没通过怎么办
 
 三种常见情况：
@@ -226,7 +256,7 @@ You created files outside the agreed scope (list them). Remove them. Do not do m
 | 现象 | 原因 | 怎么处理 |
 | --- | --- | --- |
 | 某条命令报错，AI 卡住了 | 多半是环境问题，比如 pnpm 没装 | 把报错原文发给它，或者自己装好后让它继续 |
-| AI 问了你一堆问题 | 任务书有歧义，或者它想超出范围 | 只回答任务书范围内的问题；范围外的回答 `Not in this task.` |
+| AI 问了你一堆问题 | 任务书有歧义，或者它想超出范围 | 只回答任务书范围内的问题；范围外的回答 `Not in this task.`（中文意思：这不在本次任务范围内） |
 | 结果和验收不符 | 它误解了目标 | 把验收命令的**真实输出**贴给它，说明你期望看到什么 |
 
 关键做法是**贴真实输出，而不是描述你的印象**。"好像不对"没法修，`cat package.json` 的完整输出可以。
@@ -273,6 +303,29 @@ git commit -m "chore: initialize project"
 When done, list every file you changed and the commands you ran for acceptance.
 ```
 
+```text
+中文对照（仅供你理解，填任务书时用上面的英文模板）：
+
+## 目标
+<一两句话：要做什么、为什么。>
+
+## 验收
+- `<命令>` → <预期输出>
+- `<命令>` → <预期输出>
+
+## 范围
+- 可以创建或修改：<文件或目录>
+- 不要碰：<文件、目录，或某类事情>
+
+## 约束
+- <这个任务必须遵守的规则。>
+
+## 参考
+- <真实 piwork 仓库里示例的路径，标明只读。>
+
+做完时，列出你改过的每一个文件，以及你为验收跑过的命令。
+```
+
 每一项的填写要点：
 
 - **Goal**：用"做什么"而不是"怎么做"来写。写"提供一个异步事件队列"，不写"用一个数组加 Promise 来实现"，给它留出实现空间，也给你留出阅读空间。
@@ -301,6 +354,14 @@ claude --add-dir ../piwork
 ## Reference
 - Read ../piwork/lib/runtime/backends/event-queue.ts for how the real project implements this. It is read-only: never create, modify, or delete anything under ../piwork.
 - Do not copy it blindly. Type the structure in your own words and explain each design decision.
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+## 参考
+- 读 ../piwork/lib/runtime/backends/event-queue.ts，看真实项目是怎么实现这个的。它是只读的：不要在 ../piwork 下面创建、修改或删除任何东西。
+- 不要原样照抄。用你自己的话把结构写出来，并解释每一处设计决定。
 ```
 
 **第三步：事后核对 piwork 没被改动。** 在 piwork 目录里跑：
@@ -345,6 +406,12 @@ tasks/
 
 ```text
 Read tasks/02-install-deps.md and do exactly what it says. Do not modify that file.
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+读 tasks/02-install-deps.md，严格照它说的做。不要修改那个文件。
 ```
 
 任务书较长时，用文件比往终端里粘贴多行文本更稳妥。
@@ -403,6 +470,32 @@ Add the runtime protocol to this lab: the types for a runtime backend, its comma
 In your plan, list every file you will create and what goes in each one.
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+先看这个任务，先不要实现。
+
+## 目标
+给这个 lab 加上运行时协议：运行时后端的类型、它的命令和事件，再加一个只给测试和脚本用的内存后端。
+
+## 验收
+- `pnpm typecheck` 通过。
+- `pnpm exec tsx scripts/runtime-once.ts basic` 打印 `run.settled`，reason 为 `completed`，然后退出。
+
+## 范围
+- 可以创建：lib/runtime/protocol/、lib/runtime/backends/event-queue.ts、lib/runtime/in-memory-backend.ts、scripts/runtime-once.ts
+- 不要碰：app/、package.json（如果需要加新脚本，先问我）
+
+## 参考
+- ../piwork/lib/runtime/protocol/ 是只读的。读那里已安装的源码；不要猜事件的形状。
+- ../piwork/lib/runtime/backends/event-queue.ts 是只读的。
+
+## 约束
+- 不用数据库，不用真实的 AI 模型。全部在内存里运行。
+
+在计划里列出你要创建的每一个文件，以及每个文件里放什么。
+```
+
 **第二步：审查计划。** AI 会给出一个方案，通常包含：要新建哪些文件、每个文件放什么、实现顺序。按 2.3 的三条去核对。对照 piwork 的目录职责，正确的划分应该是：
 
 - `protocol/` 里只有类型，不放实现。
@@ -415,6 +508,14 @@ In your plan, list every file you will create and what goes in each one.
 Keep planning. Changes to the plan:
 1. <What is wrong and what you want instead>
 2. <...>
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+继续做计划。计划要改的地方：
+1. <哪里不对，你希望改成什么>
+2. <……>
 ```
 
 改到满意为止。在计划阶段改一句话，比写完代码再改便宜得多。
@@ -465,6 +566,12 @@ AI 每次回答都要重读整个对话。对话越长，它读得越多，速�
 
 ```text
 /compact Keep the task brief, the acceptance criteria, and every decision we made. Drop the failed attempts.
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+/compact 保留任务书、验收标准和我们做过的每一个决定。丢掉失败的尝试。
 ```
 
 | 命令 | 做什么 | 之后 | 什么时候用 |
@@ -579,6 +686,12 @@ git revert <commit>
 Add a file named BREAK.md at the project root with the text "this is a mistake".
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+在项目根目录新建一个名为 BREAK.md 的文件，内容是 "this is a mistake"。
+```
+
 **第二步：确认改动存在。**
 
 ```bash
@@ -635,6 +748,26 @@ Constraints from the task brief still apply: only modify <files>.
 If you need to change something outside the scope to fix this, stop and ask me first.
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+验收检查没有通过。下面是证据。
+
+我运行的命令：<command>
+输出：<粘贴完整输出>
+我期望的结果：<任务书里的预期输出>
+
+把它修到验收检查通过为止。
+任务书里的约束依然有效：只修改 <files>。
+如果为了修复它需要改范围之外的东西，先停下来问我。
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+运行 `pnpm typecheck`。如果失败，修掉错误再跑一次。通过时停下，或者试满 3 次之后停下。只修改任务范围内的文件。
+```
+
 三处要点：
 
 - **贴完整输出**，从第一行报错贴到最后一行。AI 需要看完整的调用过程才能定位。
@@ -647,6 +780,12 @@ If you need to change something outside the scope to fix this, stop and ask me f
 
 ```text
 Run `pnpm typecheck`. If it fails, fix the errors and run it again. Stop when it passes, or after 3 attempts. Only modify files inside the task scope.
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+运行 `pnpm typecheck`。如果失败，修掉错误再运行一次。通过时停下，或者尝试满 3 次后停下。只修改任务范围内的文件。
 ```
 
 设一个次数上限很重要，不设的话它可能无限地试下去。上限到了还没修好，它会停下来报告，这时你再介入。
@@ -815,6 +954,29 @@ Add a health check endpoint at GET /ping to this Next.js app, using the file `pr
 When done, list every file you changed and the commands you ran for acceptance.
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+## 目标
+给这个 Next.js 应用加一个健康检查接口 GET /ping，通过 `proxy.ts`（请求的入口文件）实现。它用来判断服务是否已经启动。
+
+## 验收
+- `pnpm typecheck` 通过，无错误。
+- 在 `pnpm dev` 运行的情况下，`curl -i http://localhost:3000/ping` 返回状态码 200，响应体为 `pong`。
+
+## 范围
+- 可以创建或修改：proxy.ts、package.json（仅当 `next.config.ts` 需要某项设置时）。
+- 不要碰：app/、lib/。
+
+## 参考
+- ../piwork/proxy.ts 是只读的。看它是怎么处理 `/ping` 的。
+
+## 约束
+- 在这个任务里保持最小：不要加鉴权，也不要加重定向。
+
+做完时，列出你改过的每一个文件，以及你为验收运行过的命令。
+```
+
 **任务书 B：任务 19~21，运行时协议层。**
 
 ```text
@@ -843,6 +1005,34 @@ Add the runtime protocol to this lab: the types for a runtime backend, its comma
 In your plan, list every file you will create and what goes in each one.
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+先做计划，在我批准计划之前不要实现。
+
+## 目标
+给这个 lab 加上运行时协议：运行时后端的类型、它的命令和事件。然后加一个按脚本重放一次运行的内存后端，以及一个把它运行一次的脚本。
+
+## 验收
+- `pnpm typecheck` 通过，无错误。
+- `pnpm exec tsx scripts/runtime-once.ts basic` 打印一个 `run.settled` 事件，reason 为 `completed`，并且自行退出。
+- `pnpm exec tsx scripts/runtime-once.ts abort` 打印一个 `run.settled` 事件，reason 为 `aborted`，并且自行退出。
+
+## 范围
+- 可以创建：lib/runtime/protocol/、lib/runtime/backends/event-queue.ts、lib/runtime/in-memory-backend.ts、scripts/runtime-once.ts
+- 不要碰：app/
+
+## 参考
+- ../piwork/lib/runtime/protocol/ 是只读的。类型定义取自那里已安装的源码。
+- ../piwork/lib/runtime/backends/event-queue.ts 是只读的。
+
+## 约束
+- 不用数据库，不用真实的 AI 模型。全部在内存里运行。
+- 新代码注释用英文。
+
+在计划里列出你要创建的每一个文件，以及每个文件里放什么。
+```
+
 任务书 B 里特意写了"脚本要自己退出"。上手教程的附录记着，写第 8 章 lab 时真实踩到的坑就是：后端到了终态之后流没有关闭，脚本永远不退出。把"能正常退出"写进验收，这个问题就会被验收命令抓住。
 
 ### 10.3 把验收写强
@@ -857,12 +1047,28 @@ In your plan, list every file you will create and what goes in each one.
 - Run `pnpm dev` three times. It prints the line exactly once each time.
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+## 验收
+- `pnpm dev` 在启动时恰好打印一次 `[boot] instrumentation ran`。
+- 运行 `pnpm dev` 三次。每次都恰好只打印这一行一次。
+```
+
 例如任务 4（Biome）：
 
 ```text
 ## Acceptance
 - `pnpm check` passes on the current code.
 - Add a temporary file `tmp-lint-check.ts` containing `const x = 1` (unused variable). `pnpm check` must fail and report that file. Then delete the file and confirm `pnpm check` passes again.
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+## 验收
+- `pnpm check` 在当前代码上通过。
+- 新建一个临时文件 `tmp-lint-check.ts`，内容为 `const x = 1`（未使用的变量）。`pnpm check` 必须失败并报告该文件。然后删除该文件，确认 `pnpm check` 再次通过。
 ```
 
 第二个例子的思路是**验证检查器本身在工作**：一个从不报错的 lint，和一个没装的 lint 没有区别。上手教程第 14.5 节讲的"一个守护规则本身的测试"就是这个思路，对应 piwork 里检查 i18n 文案的那组测试。
@@ -885,6 +1091,12 @@ In your plan, list every file you will create and what goes in each one.
 List the files you created or changed in this task. For each file, give me: its path, its responsibility in one sentence, and what it exports.
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+列出这个任务里你创建或修改的文件。对每个文件告诉我：它的路径、用一句话说明它的职责，以及它导出了什么。
+```
+
 然后对照 piwork 的目录职责（`AGENTS.md` 里的 Directory map）核对。路由只做鉴权和编排、数据访问在 `lib/db`、测试在 `tests/`。结构对了，后面的细节才有意义。
 
 **第二层：关键处。** 每个任务都有一两处是"这个任务的核心"。比如：
@@ -902,10 +1114,22 @@ List the files you created or changed in this task. For each file, give me: its 
 In lib/runtime/run/run-manager.ts, explain the attach function. Why does it add the subscriber first and then replay the log? What would break if the order were reversed?
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+在 lib/runtime/run/run-manager.ts 里，解释 attach 函数。为什么它先加入订阅者、然后才重放日志？如果顺序反过来，什么会出问题？
+```
+
 **第三层：细节。** 只读你将来会改的地方，以及你完全看不懂的地方。后者有两条路：让它解释，或者让它改写成你看得懂的写法。
 
 ```text
 I don't understand this part: <paste the lines>. Explain it as if I am new to TypeScript. Then tell me: is there a simpler way to write it that does the same thing?
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+我看不懂这一部分：<粘贴那几行>。请像对 TypeScript 新手那样解释它。然后告诉我：有没有更简单的写法能做同样的事？
 ```
 
 ### 11.3 让 AI 当老师：三句最好用的问话
@@ -918,10 +1142,22 @@ I don't understand this part: <paste the lines>. Explain it as if I am new to Ty
 Don't explain the code yet. Ask me three questions about how it works. I will answer, then you tell me what I got wrong.
 ```
 
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+先不要解释代码。问我三个关于它怎么工作的问题。我来回答，然后你告诉我哪些答错了。
+```
+
 **第二句：要反例。** 理解一个设计，最快的办法是看没有它会怎样。
 
 ```text
 Show me one concrete scenario that would break if we removed <the design decision>. Write the scenario as a sequence of steps.
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+给我看一个具体的场景：如果去掉<那项设计决定>，它会出问题。把这个场景写成一串步骤。
 ```
 
 上手教程里每章的"想一想为什么"都是这个套路，比如 9.5 节讲"为什么不能用断开连接来表示停止"。让 AI 对着你自己那版代码再讲一遍，理解会深得多。
@@ -930,6 +1166,12 @@ Show me one concrete scenario that would break if we removed <the design decisio
 
 ```text
 Compare my lib/runtime/run/run-manager.ts with ../piwork/lib/runtime/run/run-manager.ts (read-only). List what the real version has that mine does not, grouped by the problem each one solves. One line per item. Do not change any files.
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+把我的 lib/runtime/run/run-manager.ts 与 ../piwork/lib/runtime/run/run-manager.ts（只读）做比较。列出真实版本有、而我的版本没有的东西，按每一样所解决的问题分组。每项一行。不要修改任何文件。
 ```
 
 对照完，你会得到一张"下一步可以学什么"的清单。上手教程第 15 章的对照总表就是这样整理出来的。
@@ -942,6 +1184,12 @@ Compare my lib/runtime/run/run-manager.ts with ../piwork/lib/runtime/run/run-man
 
 ```text
 Here is my answer to a question about this project: <your answer>. The question is: <question>. Grade it. Point out what is wrong or missing. Do not rewrite the answer for me.
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+这是我关于这个项目一道题的答案：<你的答案>。题目是：<question>。请批改。指出哪里错了或漏了。不要替我重写答案。
 ```
 
 最后一句很重要。不写它，AI 会直接给你一份标准答案，你就又只是读了一遍。
@@ -973,6 +1221,8 @@ piwork 根目录有一个 `AGENTS.md`，里面是给 AI 的仓库规则。你可
 ```text
 /init
 ```
+
+中文含义：初始化。让 AI 分析项目并生成 `CLAUDE.md`。
 
 它会分析项目，生成一份 `CLAUDE.md`。如果已经有这个文件，它不会覆盖，而是建议改进之处。
 
@@ -1047,6 +1297,8 @@ File: $ARGUMENTS
 /compare lib/runtime/run/run-manager.ts
 ```
 
+中文含义：比较 `lib/runtime/run/run-manager.ts` 这个文件。斜杠后面跟的是你要比较的文件路径。
+
 `$ARGUMENTS` 会被你斜杠后面写的内容替换。自定义命令就是提示词文件，内容用英文写。
 
 说明一下格式：`.claude/commands/<名字>.md` 是较早的格式，现在仍然有效，好处是一个文件就够，适合新手。Claude Code 目前更推荐的是 **skill** 格式：`.claude/skills/<名字>/SKILL.md`，适合需要附带多个文件或参考资料的复杂提示词。两种格式的调用方法相同，都是输入 `/<名字>`；同名两者都存在时，skill 优先。本篇的例子用简单格式即可。
@@ -1085,6 +1337,8 @@ File: $ARGUMENTS
 /review
 ```
 
+中文含义：审查。不带参数时审查当前未提交的改动。
+
 它会读 `git diff`，给出一份问题清单，每条标明严重程度和所在文件行号。
 
 **第二步：逐条核对。** 审查结果是 AI 给的，同样可能错。每一条都自己打开文件看一眼，分成三类：
@@ -1100,6 +1354,12 @@ File: $ARGUMENTS
 ```text
 You reported this issue: <paste the finding>. Give me a concrete sequence of inputs or steps that triggers it. If you cannot, say so.
 
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+你报告了这个问题：<粘贴那条审查意见>。给我一串具体的输入或步骤来触发它。如果给不出来，就直说。
 ```
 
 ### 13.4 更有效的一招：带着清单审查
@@ -1118,6 +1378,22 @@ Review the uncommitted changes against this checklist. For each item answer Pass
 7. No `any` types and no disabled tests were added to make checks pass.
 
 Do not fix anything. Only report.
+```
+
+```text
+中文对照（仅供你理解，发给 AI 时用上面的英文）：
+
+按照这份清单审查未提交的改动。对每一项回答 Pass、Fail 或 Not applicable（通过、不通过、不适用），并引用文件和行号。
+
+1. 数据访问在 lib/db 里。路由只做鉴权和编排。
+2. 新代码注释用英文。
+3. 没有硬编码界面文案；字符串来自 i18n 文案表。
+4. 测试在 tests/ 下，不在 app/ 或 lib/ 下。
+5. 没有任何代码读取密钥，或把密钥写进日志。
+6. 运行时后端启动失败时，代码直接失败（fail-closed）。它绝不静默回退。
+7. 没有为了让检查通过而添加 `any` 类型或禁用测试。
+
+不要修改任何东西。只报告。
 ```
 
 最后一句不要省。不写的话，AI 审查完会顺手把问题全改了，这又是一堆你没看过的改动。
